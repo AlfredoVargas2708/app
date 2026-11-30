@@ -218,18 +218,14 @@ import { computed, ref } from "vue";
 import { useMediaQuery } from "@vueuse/core";
 import type { ColorElement } from "@/interfaces/color.interface";
 import Button from "primevue/button";
-import Link from "@primeicons/vue/link";
-import PlusCircle from "@primeicons/vue/plus-circle";
-import Book from "@primeicons/vue/book";
+import { Link, PlusCircle, Book, Times, List } from "@primeicons/vue";
 import { useSetsStore } from "@/stores/sets.store";
 import { storeToRefs } from "pinia";
 import { useToast } from "primevue/usetoast";
 import Popover from "primevue/popover";
 import Skeleton from "primevue/skeleton";
-import Times from "@primeicons/vue/times";
 import type { SetInterface } from "@/interfaces/set.interface";
 import type { MinifigInterface } from "@/interfaces/minifig.interface";
-import List from "@primeicons/vue/list";
 import Image from "primevue/image";
 
 const props = defineProps<{

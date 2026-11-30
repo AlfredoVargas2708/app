@@ -82,6 +82,7 @@
                   size="large"
                   @change="searchColor"
                   class="w-full sm:w-full"
+                  :disabled="setColorsLoading"
                 >
                   <template #value="slotProps">
                     <div
@@ -148,7 +149,7 @@ import InputGroup from "primevue/inputgroup";
 import InputGroupAddon from "primevue/inputgroupaddon";
 import InputText from "primevue/inputtext";
 import { ref, watch } from "vue";
-import Spinner from "@primeicons/vue/spinner";
+import { Spinner } from "@primeicons/vue";
 import Table from "../Table.vue";
 import Divider from "primevue/divider";
 import Skeleton from "primevue/skeleton";
@@ -182,6 +183,7 @@ const {
   setPartsRows,
   setPartsTotal,
   setColors,
+  setColorsLoading
 } = storeToRefs(setStore);
 const elementStore = useElementStore();
 const { partCategories } = storeToRefs(elementStore);

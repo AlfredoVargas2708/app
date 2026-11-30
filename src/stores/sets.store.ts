@@ -33,6 +33,7 @@ export const useSetsStore = defineStore("sets", () => {
   const setPartsRows = ref<number>(5);
   const setColors = ref<ColorSet[] | null>(null);
   const setColorsError = ref<unknown | null>(null);
+  const setColorsLoading = ref<boolean>(false);
   const setSearch = ref<SetInterface | null>(null);
   const setSearchLoading = ref<boolean>(false);
   const setSearchError = ref<unknown | null>(null);
@@ -142,6 +143,7 @@ export const useSetsStore = defineStore("sets", () => {
 
   async function getColorsSet(set_num: string) {
     setColorsError.value = null;
+    setColorsLoading.value = true;
 
     try {
       const { data } = await axios.get<ColorSet[]>(`${URL}/sets/set-colors`, {
@@ -151,6 +153,8 @@ export const useSetsStore = defineStore("sets", () => {
       setColors.value = data;
     } catch (error) {
       setColorsError.value = error;
+    } finally {
+      setColorsLoading.value = false;
     }
   }
 
@@ -221,5 +225,6 @@ export const useSetsStore = defineStore("sets", () => {
     getSetPartQuantity,
     createSet,
     createSetError,
+    setColorsLoading
   };
 });

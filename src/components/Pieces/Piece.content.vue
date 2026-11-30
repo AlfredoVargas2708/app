@@ -75,7 +75,7 @@
                     <div>{{ slotProps.option.color_name }}</div>
                   </div>
                 </template>
-                <template #footer>
+                <template #footer v-if="elementColorsSelect.length > 10">
                   <div class="p-3">
                     <Button
                       fluid
@@ -179,7 +179,7 @@ import InputGroupAddon from "primevue/inputgroupaddon";
 import InputText from "primevue/inputtext";
 import { ref, watch } from "vue";
 import { useDebounceFn } from "@vueuse/core";
-import Spinner from "@primeicons/vue/spinner";
+import { Spinner } from "@primeicons/vue";
 import { useToast } from "primevue/usetoast";
 import Table from "../Table.vue";
 import Divider from "primevue/divider";
@@ -418,7 +418,7 @@ function openAddModal(data: Element | SetInterface) {
         "640px": "90vw",
       },
       modal: true,
-      closable: false
+      closable: false,
     },
     data: dialogData,
     onClose: async (data: DynamicDialogCloseOptions) => {
