@@ -33,7 +33,7 @@
         </template>
         <template #body="{ data }">
           <div class="img-container" v-if="isImageField(column.field)">
-            <Image :src="data[column.field]" preview image-class="op-thumb" />
+            <Image :src="data[column.field]" preview image-class="op-thumb" :pt="imagePreviewPt" />
           </div>
           <div
             v-else-if="column.field === 'part_ids'"
@@ -265,6 +265,8 @@ const tableStyle = computed(() =>
   isMobile.value ? { "min-width": "36rem" } : undefined,
 );
 
+const imagePreviewPt = { mask: { class: "op-image-mask" } };
+
 const setsStore = useSetsStore();
 const { instructions, instructionsError, instructionsLoading } =
   storeToRefs(setsStore);
@@ -480,6 +482,12 @@ function changeElementSearch(element_id: string) {
 :deep(.p-paginator-current) {
   margin-left: 25px;
   color: var(--text-primary);
+}
+
+:global(.op-image-mask .p-image-original) {
+  max-width: min(85vw, 85vh);
+  max-height: min(85vh, 85vw);
+  object-fit: contain;
 }
 
 /* Tablet */
