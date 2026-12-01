@@ -234,9 +234,12 @@ onMounted(async () => {
   cursor: pointer;
   max-width: 100px;
   gap: 15px;
+  color: var(--link-color);
+  transition: color 0.3s ease, text-decoration 0.3s ease;
 
   &:hover {
     text-decoration: underline;
+    color: var(--link-hover-color);
   }
 }
 </style>

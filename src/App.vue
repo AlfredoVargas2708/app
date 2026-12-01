@@ -9,7 +9,10 @@ import { useSetsStore } from "./stores/sets.store";
 import { useDatabaseStore } from "./stores/database.store";
 import { useToast } from "primevue/usetoast";
 import { useMinifigStore } from "./stores/minifig.store";
-import ConfirmPopup from 'primevue/confirmpopup';
+import ConfirmPopup from "primevue/confirmpopup";
+import { useTheme } from "./composables/useTheme";
+
+useTheme();
 
 const { elementError, partCategoriesError, createElementError } =
   storeToRefs(useElementStore());
@@ -177,16 +180,33 @@ watch(deleteSucces, (success) => {
 </script>
 
 <template>
-  <RouterView />
+  <div class="app-container">
+    <RouterView />
+  </div>
   <DynamicDialog />
   <ConfirmPopup />
   <Toast />
 </template>
 
 <style>
+.app-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding: 1rem;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
 .page-title {
   font-size: 2.25rem;
   margin: 0.67em 0;
+  color: var(--text-primary);
+  transition: color 0.3s ease;
 }
 
 @media (max-width: 991px) {

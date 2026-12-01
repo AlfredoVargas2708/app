@@ -1,0 +1,289 @@
+/* ========== VARIABLES DE TEMA ========== */
+
+/* Modo Claro (por defecto) */
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8f9fa;
+  --bg-tertiary: #e9ecef;
+
+  --text-primary: #212529;
+  --text-secondary: #495057;
+  --text-tertiary: #6c757d;
+
+  --border-color: #dee2e6;
+  --border-light: #e9ecef;
+
+  --card-bg: #ffffff;
+  --card-shadow: rgba(0, 0, 0, 0.1);
+
+  --input-bg: #ffffff;
+  --input-border: #dee2e6;
+  --input-text: #212529;
+
+  --hover-bg: #f8f9fa;
+  --active-bg: #e9ecef;
+
+  --link-color: #0d6efd;
+  --link-hover-color: #0b5ed7;
+
+  --success-color: #198754;
+  --error-color: #dc3545;
+  --warning-color: #ffc107;
+  --info-color: #0dcaf0;
+}
+
+/* Modo Oscuro */
+:root.app-dark {
+  --bg-primary: #1e1e1e;
+  --bg-secondary: #2d2d2d;
+  --bg-tertiary: #3d3d3d;
+
+  --text-primary: #e0e0e0;
+  --text-secondary: #b0b0b0;
+  --text-tertiary: #808080;
+
+  --border-color: #404040;
+  --border-light: #353535;
+
+  --card-bg: #2d2d2d;
+  --card-shadow: rgba(0, 0, 0, 0.3);
+
+  --input-bg: #2d2d2d;
+  --input-border: #404040;
+  --input-text: #e0e0e0;
+
+  --hover-bg: #353535;
+  --active-bg: #3d3d3d;
+
+  --link-color: #66b2ff;
+  --link-hover-color: #99ccff;
+
+  --success-color: #51cf66;
+  --error-color: #ff6b6b;
+  --warning-color: #ffd43b;
+  --info-color: #74c0fc;
+}
+
+/* ========== ESTILOS GLOBALES ========== */
+
+* {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Links */
+a {
+  color: var(--link-color);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--link-hover-color);
+  }
+}
+
+/* Componentes PrimeVue */
+::v-deep(.p-component) {
+  --p-primary-color: #3b82f6;
+  --p-surface-ground: var(--bg-primary);
+  --p-surface-section: var(--bg-secondary);
+  --p-surface-card: var(--card-bg);
+  --p-text-color: var(--text-primary);
+  --p-text-color-secondary: var(--text-secondary);
+}
+
+/* Input y campos de formulario */
+::v-deep(input),
+::v-deep(textarea),
+::v-deep(select) {
+  background-color: var(--input-bg);
+  color: var(--input-text);
+  border-color: var(--input-border);
+}
+
+::v-deep(input::placeholder) {
+  color: var(--text-tertiary);
+}
+
+/* Tablas */
+::v-deep(.p-datatable) {
+  background-color: var(--card-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+::v-deep(.p-datatable .p-datatable-thead > tr > th) {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+::v-deep(.p-datatable .p-datatable-tbody > tr) {
+  background-color: var(--card-bg);
+  border-color: var(--border-color);
+
+  &:hover {
+    background-color: var(--hover-bg);
+  }
+}
+
+::v-deep(.p-datatable .p-datatable-tbody > tr > td) {
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+/* Botones */
+::v-deep(.p-button) {
+  &.p-button-outlined {
+    color: var(--text-primary);
+    border-color: var(--border-color);
+
+    &:hover {
+      background-color: var(--hover-bg);
+    }
+  }
+}
+
+/* Popover y Popovers */
+::v-deep(.p-popover .p-popover-content) {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+/* Modal / Dialog */
+::v-deep(.p-dialog .p-dialog-content) {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+::v-deep(.p-dialog .p-dialog-header) {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+/* Toast */
+::v-deep(.p-toast .p-toast-message) {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+/* Tabs */
+::v-deep(.p-tabs .p-tabs-nav) {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-color);
+}
+
+::v-deep(.p-tabs .p-tablist .p-tab) {
+  color: var(--text-secondary);
+
+  &:hover {
+    background-color: var(--hover-bg);
+  }
+
+  &.p-tab-active {
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+  }
+}
+
+/* Skeleton */
+::v-deep(.p-skeleton) {
+  background-color: var(--bg-tertiary);
+
+  &::after {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0),
+      rgba(255, 255, 255, 0.1),
+      rgba(255, 255, 255, 0)
+    );
+  }
+}
+
+:root.app-dark ::v-deep(.p-skeleton)::after {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0)
+  );
+}
+
+/* Select Dropdown */
+::v-deep(.p-select .p-select-label) {
+  color: var(--input-text);
+}
+
+::v-deep(.p-dropdown .p-dropdown-panel) {
+  background-color: var(--bg-primary);
+  border-color: var(--border-color);
+}
+
+::v-deep(.p-dropdown .p-dropdown-panel .p-dropdown-items .p-dropdown-item) {
+  color: var(--text-primary);
+
+  &:hover {
+    background-color: var(--hover-bg);
+  }
+}
+
+/* Confirm Popup */
+::v-deep(.p-confirmpopup .p-confirmpopup-content) {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+/* Paginator */
+::v-deep(.p-paginator) {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+::v-deep(.p-paginator .p-paginator-pages .p-paginator-page) {
+  color: var(--text-primary);
+  border-color: var(--border-color);
+
+  &:hover {
+    background-color: var(--hover-bg);
+  }
+
+  &.p-paginator-page-active {
+    background-color: var(--active-bg);
+    border-color: var(--border-color);
+  }
+}
+
+/* Image Preview */
+::v-deep(.p-image-preview) {
+  background-color: var(--bg-secondary);
+}
+
+/* Scrollbar personalizada (navegadores Webkit) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border-color);
+  border-radius: 5px;
+
+  &:hover {
+    background-color: var(--border-light);
+  }
+}

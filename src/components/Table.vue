@@ -371,25 +371,36 @@ function changeElementSearch(element_id: string) {
 .table-wrapper {
   max-width: 100%;
   min-width: 0;
+  background-color: var(--bg-primary);
+  transition: background-color 0.3s ease;
 }
 
 .img-container {
   width: 5.5rem;
   height: 5.5rem;
+  background-color: var(--bg-secondary);
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.3s ease;
 }
 
 .color-container {
   display: flex;
   align-items: center;
   gap: 10px;
+  color: var(--text-primary);
+  transition: color 0.3s ease;
 }
 
 .color-box {
   width: 30px;
   height: 30px;
   flex-shrink: 0;
-  border: 1px solid #000000;
+  border: 2px solid var(--border-color);
   border-radius: 6px;
+  transition: border-color 0.3s ease;
 }
 
 .buttons-container {
@@ -405,8 +416,9 @@ function changeElementSearch(element_id: string) {
   height: 100%;
   object-fit: contain;
   border-radius: 0.5rem;
-  background: var(--p-surface-100);
+  background: var(--bg-secondary);
   padding: 0.25rem;
+  transition: background-color 0.3s ease;
 }
 
 :deep(.p-image-preview) {
@@ -414,15 +426,13 @@ function changeElementSearch(element_id: string) {
   height: 100%;
 }
 
-:global(.p-dark) :deep(.op-thumb) {
-  background: var(--p-surface-800);
-}
-
 .button-container {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
+  color: var(--text-primary);
+  transition: color 0.3s ease;
 }
 
 .instructions-container {
@@ -438,32 +448,38 @@ function changeElementSearch(element_id: string) {
 .instruction-link {
   padding: 8px 12px;
   border-radius: 4px;
-  background-color: #f0f0f0;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
   text-decoration: none;
   font-size: 0.875rem;
   transition: all 0.2s ease;
+  border: 1px solid var(--border-color);
 
   &:hover {
-    background-color: #e0e0e0;
+    background-color: var(--hover-bg);
     text-decoration: underline;
+    border-color: var(--link-color);
   }
 }
 
 .instructions-empty {
   padding: 12px;
   text-align: center;
-  color: #666;
+  color: var(--text-secondary);
   font-size: 0.875rem;
+  transition: color 0.3s ease;
 }
 
 .p-datatable {
   &:deep(td) {
     border-width: 1px 0px 0px 0px;
+    border-color: var(--border-color);
   }
 }
 
 :deep(.p-paginator-current) {
   margin-left: 25px;
+  color: var(--text-primary);
 }
 
 /* Tablet */

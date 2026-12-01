@@ -75,9 +75,11 @@ function openInventario() {
 
 <style scoped>
 .tab-panel {
-  box-shadow:
-    rgba(0, 0, 0, 0.12) 0px 1px 3px,
-    rgba(0, 0, 0, 0.24) 0px 1px 2px;
+  box-shadow: 0px 1px 3px var(--card-shadow),
+              0px 1px 2px var(--card-shadow);
+  background-color: var(--card-bg);
+  border-radius: 0.5rem;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* Móvil */

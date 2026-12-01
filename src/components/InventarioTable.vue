@@ -51,6 +51,7 @@ const emit = defineEmits<{
 /* ---------- Responsive ---------- */
 
 const isMobile = useMediaQuery("(max-width: 1023px)");
+const imagePreviewPt = { mask: { class: "op-image-mask" } };
 
 /* ---------- Selección y Store ---------- */
 const { sortField, sortOrder, columnFilters } = storeToRefs(useDatabaseStore());
@@ -70,7 +71,7 @@ const confirmDelete = (event: PointerEvent, item: Operation) => {
     acceptProps: {
       label: "Eliminar",
       severity: "danger",
-      outlined: true
+      outlined: true,
     },
     accept: () => {
       emit("delete", item);
@@ -428,6 +429,7 @@ const saveEdit = () => {
                   :src="data.element_img_url"
                   :alt="data.element_name"
                   preview
+                  :pt="imagePreviewPt"
                   image-class="op-thumb"
                 />
               </span>
@@ -513,6 +515,7 @@ const saveEdit = () => {
                   :src="data.set_img_url"
                   :alt="data.name"
                   preview
+                  :pt="imagePreviewPt"
                   image-class="op-set-thumb"
                 />
               </span>
@@ -970,6 +973,7 @@ const saveEdit = () => {
                     :src="item.element_img_url"
                     :alt="item.element_name"
                     preview
+                    :pt="imagePreviewPt"
                     image-class="op-card-thumb"
                   />
                 </span>
@@ -983,7 +987,7 @@ const saveEdit = () => {
                   >
                     {{ item.element_name }}
                   </a>
-                  <span class="op-color-cell op-subtext">
+                  <span class="op-color-cell op-card-subtext">
                     <span
                       class="op-swatch"
                       :style="{ backgroundColor: `#${item.color_rgb}` }"
@@ -1003,6 +1007,7 @@ const saveEdit = () => {
                     :src="item.set_img_url"
                     :alt="item.name"
                     preview
+                    :pt="imagePreviewPt"
                     image-class="op-card-set-thumb"
                   />
                 </span>
@@ -1016,7 +1021,7 @@ const saveEdit = () => {
                   >
                     {{ item.name }}
                   </a>
-                  <span class="op-subtext">{{ item.set_num }}</span>
+                  <span class="op-card-subtext">{{ item.set_num }}</span>
                 </div>
               </div>
             </section>
@@ -1048,6 +1053,7 @@ const saveEdit = () => {
 
           <footer class="op-card-actions">
             <Button
+              class="op-card-edit"
               severity="secondary"
               outlined
               size="small"
@@ -1057,6 +1063,7 @@ const saveEdit = () => {
               <span>Editar</span>
             </Button>
             <Button
+              class="op-card-delete"
               severity="danger"
               outlined
               size="small"
@@ -1121,7 +1128,7 @@ const saveEdit = () => {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
-:global(.p-dark) .op-table-container {
+:global(.p-dark .op-table-container) {
   background: var(--p-surface-900);
   box-shadow: none;
 }
@@ -1155,8 +1162,9 @@ const saveEdit = () => {
   vertical-align: middle;
 }
 
-:global(.p-dark) :deep(.p-datatable-thead > tr > th) {
+:global(.p-dark .op-table-container .p-datatable-thead > tr > th) {
   background: var(--p-surface-800);
+  color: var(--text-primary);
 }
 
 :deep(.p-datatable-tbody > tr > td) {
@@ -1263,7 +1271,13 @@ const saveEdit = () => {
   flex-shrink: 0;
 }
 
-:global(.p-dark) :deep(.op-thumb) {
+:global(.op-image-mask .p-image-original) {
+  max-width: min(85vw, 85vh);
+  max-height: min(85vh, 85vw);
+  object-fit: contain;
+}
+
+:global(.p-dark .op-table-container .op-thumb) {
   background: var(--p-surface-800);
 }
 
@@ -1328,13 +1342,12 @@ const saveEdit = () => {
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
   padding: 0.875rem;
-  border: 1px solid var(--p-content-border-color);
+  border: 1px solid var(--border-color);
   border-radius: 0.625rem;
-  background: var(--p-surface-50);
-}
-
-:global(.p-dark) .op-m-filters {
-  background: var(--p-surface-800);
+  background: var(--bg-secondary);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .op-m-field {
@@ -1351,7 +1364,8 @@ const saveEdit = () => {
 .op-m-field-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--p-text-muted-color);
+  color: var(--text-secondary);
+  transition: color 0.3s ease;
 }
 
 .op-m-filters-actions {
@@ -1385,23 +1399,27 @@ const saveEdit = () => {
 .op-empty-state {
   padding: 2rem 1rem;
   text-align: center;
-  color: var(--p-text-muted-color);
+  color: var(--text-secondary);
   font-size: 0.9375rem;
-  border: 1px dashed var(--p-content-border-color);
+  border: 1px dashed var(--border-color);
   border-radius: 0.5rem;
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .op-card {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--p-content-border-color);
+  border: 1px solid var(--border-color);
   border-radius: 0.625rem;
-  background: var(--p-surface-0);
+  background: var(--bg-primary);
+  color: var(--text-primary);
   overflow: hidden;
-}
-
-:global(.p-dark) .op-card {
-  background: var(--p-surface-900);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .op-card-header {
@@ -1411,19 +1429,21 @@ const saveEdit = () => {
   gap: 0.5rem 0.75rem;
   flex-wrap: wrap;
   padding: 0.625rem 0.875rem;
-  border-bottom: 1px solid var(--p-content-border-color);
-  background: var(--p-surface-50);
-}
-
-:global(.p-dark) .op-card-header {
-  background: var(--p-surface-800);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .op-card-id {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--p-text-muted-color);
+  color: var(--text-secondary);
+  transition: color 0.3s ease;
 }
 
 .op-card-statuses {
@@ -1438,8 +1458,9 @@ const saveEdit = () => {
   gap: 0.375rem;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--p-text-color);
+  color: var(--text-primary);
   cursor: pointer;
+  transition: color 0.3s ease;
 }
 
 .op-card-content {
@@ -1447,6 +1468,11 @@ const saveEdit = () => {
   flex-direction: column;
   gap: 0.875rem;
   padding: 0.875rem;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease;
 }
 
 .op-card-section {
@@ -1459,7 +1485,8 @@ const saveEdit = () => {
   margin: 0;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--p-text-muted-color);
+  color: var(--text-secondary);
+  transition: color 0.3s ease;
 }
 
 .op-card-item-row {
@@ -1481,14 +1508,13 @@ const saveEdit = () => {
   height: 3.25rem;
   object-fit: contain;
   border-radius: 0.375rem;
-  background: var(--p-surface-100);
-  border: 1px solid var(--p-content-border-color);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
   padding: 0.125rem;
   cursor: zoom-in;
-}
-
-:global(.p-dark) :deep(.op-card-thumb) {
-  background: var(--p-surface-800);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
 }
 
 :deep(.op-card-set-thumb) {
@@ -1496,8 +1522,9 @@ const saveEdit = () => {
   height: 3.25rem;
   object-fit: cover;
   border-radius: 0.375rem;
-  border: 1px solid var(--p-content-border-color);
+  border: 1px solid var(--border-color);
   cursor: zoom-in;
+  transition: border-color 0.3s ease;
 }
 
 .op-card-item-text {
@@ -1507,17 +1534,26 @@ const saveEdit = () => {
   min-width: 0;
   line-height: 1.35;
   flex: 1;
+  color: var(--text-primary);
+  transition: color 0.3s ease;
+}
+
+.op-card-subtext {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .op-card-link {
-  color: var(--p-text-color);
+  color: var(--link-color);
   font-weight: 600;
   text-decoration: none;
   word-break: break-word;
+  transition: color 0.3s ease;
 }
 
 .op-card-link:hover {
-  color: var(--p-primary-color);
+  color: var(--link-hover-color);
   text-decoration: underline;
 }
 
@@ -1527,7 +1563,8 @@ const saveEdit = () => {
   gap: 0.75rem;
   margin: 0;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--p-content-border-color);
+  border-top: 1px solid var(--border-color);
+  transition: border-color 0.3s ease;
 }
 
 .op-card-detail {
@@ -1536,10 +1573,14 @@ const saveEdit = () => {
   gap: 0.125rem;
   min-width: 0;
   font-size: 0.875rem;
+  color: var(--text-primary);
+  transition: color 0.3s ease;
 }
 
 .op-card-detail dd {
   margin: 0;
+  color: var(--text-primary);
+  transition: color 0.3s ease;
 }
 
 .op-card-detail-full {
@@ -1551,17 +1592,30 @@ const saveEdit = () => {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
   padding: 0.75rem 0.875rem;
-  border-top: 1px solid var(--p-content-border-color);
-  background: var(--p-surface-50);
-}
-
-:global(.p-dark) .op-card-actions {
-  background: var(--p-surface-800);
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
 }
 
 :deep(.op-card-actions .p-button) {
   justify-content: center;
   gap: 0.375rem;
+}
+
+:deep(.op-card-actions .op-card-edit) {
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
+}
+
+:deep(.op-card-actions .op-card-delete) {
+  color: var(--error-color);
+  border-color: var(--error-color);
+}
+
+:deep(.op-card-actions .p-button:hover) {
+  background: var(--hover-bg);
 }
 
 /* --- Paginación --- */
