@@ -2,15 +2,16 @@
   <div class="flex flex-column align-items-center gap-2 w-full">
     <div class="flex flex-row align-items-start gap-3 w-full">
       <InputGroup class="w-full md:w-20rem">
+        <InputGroupAddon>
+          <Spinner v-if="setLoading" spin :size="20" />
+          <Search v-else :size="20" />
+        </InputGroupAddon>
         <InputText
           placeholder="Ingresar Código Set..."
           size="large"
           v-model="searchValue"
           @input="onSearch"
         />
-        <InputGroupAddon v-if="setLoading">
-          <Spinner spin :size="26" />
-        </InputGroupAddon>
       </InputGroup>
     </div>
     <div class="flex flex-column align-items-center w-full">
@@ -67,61 +68,76 @@
               <div
                 class="inputs-container flex xl:flex-row sm:flex-column align-items-stretch sm:align-items-start gap-3 w-full"
               >
-                <InputText
-                  placeholder="Buscar Código Pieza..."
-                  size="large"
-                  class="w-full sm:w-full"
-                  v-model="elementIdSearch"
-                  @input="onSearchByElement"
-                />
-                <Select
-                  v-model="colorSelected"
-                  placeholder="Buscar Color..."
-                  :options="setColors ?? []"
-                  show-clear
-                  size="large"
-                  @change="searchColor"
-                  class="w-full sm:w-full"
-                  :disabled="setColorsLoading"
-                >
-                  <template #value="slotProps">
-                    <div
-                      v-if="slotProps.value"
-                      class="flex align-items-center gap-2"
-                    >
+                <InputGroup class="w-full sm:w-full">
+                  <InputGroupAddon>
+                    <Search :size="20" />
+                  </InputGroupAddon>
+                  <InputText
+                    fluid
+                    placeholder="Buscar Código Pieza..."
+                    size="large"
+                    v-model="elementIdSearch"
+                    @input="onSearchByElement"
+                  />
+                </InputGroup>
+                <InputGroup>
+                  <InputGroupAddon>
+                    <Filter :size="20" />
+                  </InputGroupAddon>
+                  <Select
+                    v-model="colorSelected"
+                    placeholder="Buscar Color..."
+                    :options="setColors ?? []"
+                    show-clear
+                    size="large"
+                    @change="searchColor"
+                    class="w-full sm:w-full"
+                    :disabled="setColorsLoading"
+                  >
+                    <template #value="slotProps">
                       <div
-                        class="color-box"
-                        :style="{
-                          'background-color': `#${slotProps.value.rgb}`,
-                        }"
-                      ></div>
-                      <div>{{ slotProps.value.name }}</div>
-                    </div>
-                    <span v-else>{{ slotProps.placeholder }}</span>
-                  </template>
-                  <template #option="slotProps">
-                    <div class="flex align-items-center gap-2">
-                      <div
-                        class="color-box"
-                        :style="{
-                          'background-color': `#${slotProps.option.rgb}`,
-                        }"
-                      ></div>
-                      <div>{{ slotProps.option.name }}</div>
-                    </div>
-                  </template>
-                </Select>
-                <Select
-                  placeholder="Buscar Categoría Pieza"
-                  size="large"
-                  :options="partCategories ?? []"
-                  option-label="name"
-                  option-value="id"
-                  show-clear
-                  @change="searchPartCategory"
-                  v-model="partCatIdSelected"
-                  class="w-full sm:w-full"
-                />
+                        v-if="slotProps.value"
+                        class="flex align-items-center gap-2"
+                      >
+                        <div
+                          class="color-box"
+                          :style="{
+                            'background-color': `#${slotProps.value.rgb}`,
+                          }"
+                        ></div>
+                        <div>{{ slotProps.value.name }}</div>
+                      </div>
+                      <span v-else>{{ slotProps.placeholder }}</span>
+                    </template>
+                    <template #option="slotProps">
+                      <div class="flex align-items-center gap-2">
+                        <div
+                          class="color-box"
+                          :style="{
+                            'background-color': `#${slotProps.option.rgb}`,
+                          }"
+                        ></div>
+                        <div>{{ slotProps.option.name }}</div>
+                      </div>
+                    </template>
+                  </Select>
+                </InputGroup>
+                <InputGroup>
+                  <InputGroupAddon>
+                    <Filter :size="20" />
+                  </InputGroupAddon>
+                  <Select
+                    placeholder="Buscar Categoría Pieza"
+                    size="large"
+                    :options="partCategories ?? []"
+                    option-label="name"
+                    option-value="id"
+                    show-clear
+                    @change="searchPartCategory"
+                    v-model="partCatIdSelected"
+                    class="w-full sm:w-full"
+                  />
+                </InputGroup>
               </div>
               <Table
                 :value="setParts"
@@ -149,7 +165,7 @@ import InputGroup from "primevue/inputgroup";
 import InputGroupAddon from "primevue/inputgroupaddon";
 import InputText from "primevue/inputtext";
 import { ref, watch } from "vue";
-import { Spinner } from "@primeicons/vue";
+import { Filter, Search, Spinner } from "@primeicons/vue";
 import Table from "../Table.vue";
 import Divider from "primevue/divider";
 import Skeleton from "primevue/skeleton";
@@ -183,7 +199,7 @@ const {
   setPartsRows,
   setPartsTotal,
   setColors,
-  setColorsLoading
+  setColorsLoading,
 } = storeToRefs(setStore);
 const elementStore = useElementStore();
 const { partCategories } = storeToRefs(elementStore);
@@ -388,7 +404,7 @@ function openAddModal(data: unknown) {
         "640px": "90vw",
       },
       modal: true,
-      closable: false
+      closable: false,
     },
     data: dialogData,
     onClose: async (data: DynamicDialogCloseOptions) => {

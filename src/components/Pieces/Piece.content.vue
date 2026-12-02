@@ -40,56 +40,61 @@
               class="flex flex-column align-items-start gap-3 w-full"
               v-else-if="elementColors && elementColorsSelect"
             >
-              <Select
-                v-model="colorSelected"
-                placeholder="Buscar Color..."
-                :options="elementColorsSelect.slice(0, 10)"
-                show-clear
-                class="w-full sm:w-full"
-                :style="{ 'min-width': '180px' }"
-                @change="searchColor()"
-                size="large"
-              >
-                <template #value="slotProps">
-                  <div
-                    v-if="slotProps.value"
-                    class="flex align-items-center gap-2"
-                  >
+              <InputGroup>
+                <InputGroupAddon>
+                  <Filter :size="20" />
+                </InputGroupAddon>
+                <Select
+                  v-model="colorSelected"
+                  placeholder="Buscar Color..."
+                  :options="elementColorsSelect.slice(0, 10)"
+                  show-clear
+                  class="w-full sm:w-full"
+                  :style="{ 'min-width': '180px' }"
+                  @change="searchColor()"
+                  size="large"
+                >
+                  <template #value="slotProps">
                     <div
-                      class="color-box"
-                      :style="{
-                        'background-color': `#${slotProps.value.color_rgb}`,
-                      }"
-                    ></div>
-                    <div>{{ slotProps.value.color_name }}</div>
-                  </div>
-                  <span v-else>{{ slotProps.placeholder }}</span>
-                </template>
-                <template #option="slotProps">
-                  <div class="flex align-items-center gap-2">
-                    <div
-                      class="color-box"
-                      :style="{
-                        'background-color': `#${slotProps.option.color_rgb}`,
-                      }"
-                    ></div>
-                    <div>{{ slotProps.option.color_name }}</div>
-                  </div>
-                </template>
-                <template #footer v-if="elementColorsSelect.length > 10">
-                  <div class="p-3">
-                    <Button
-                      fluid
-                      severity="info"
-                      outlined
-                      size="small"
-                      @click="openMoreColors()"
+                      v-if="slotProps.value"
+                      class="flex align-items-center gap-2"
                     >
-                      Buscar Más Colores
-                    </Button>
-                  </div>
-                </template>
-              </Select>
+                      <div
+                        class="color-box"
+                        :style="{
+                          'background-color': `#${slotProps.value.color_rgb}`,
+                        }"
+                      ></div>
+                      <div>{{ slotProps.value.color_name }}</div>
+                    </div>
+                    <span v-else>{{ slotProps.placeholder }}</span>
+                  </template>
+                  <template #option="slotProps">
+                    <div class="flex align-items-center gap-2">
+                      <div
+                        class="color-box"
+                        :style="{
+                          'background-color': `#${slotProps.option.color_rgb}`,
+                        }"
+                      ></div>
+                      <div>{{ slotProps.option.color_name }}</div>
+                    </div>
+                  </template>
+                  <template #footer v-if="elementColorsSelect.length > 10">
+                    <div class="p-3">
+                      <Button
+                        fluid
+                        severity="info"
+                        outlined
+                        size="small"
+                        @click="openMoreColors()"
+                      >
+                        Buscar Más Colores
+                      </Button>
+                    </div>
+                  </template>
+                </Select>
+              </InputGroup>
               <Table
                 :value="elementColors"
                 table-class="colors-table"
@@ -199,7 +204,7 @@ import InputGroupAddon from "primevue/inputgroupaddon";
 import InputText from "primevue/inputtext";
 import { ref, watch } from "vue";
 import { useDebounceFn } from "@vueuse/core";
-import { Calendar, Search, Spinner } from "@primeicons/vue";
+import { Calendar, Filter, Search, Spinner } from "@primeicons/vue";
 import { useToast } from "primevue/usetoast";
 import Table from "../Table.vue";
 import Divider from "primevue/divider";

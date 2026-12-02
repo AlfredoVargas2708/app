@@ -2,15 +2,16 @@
   <div class="flex flex-column align-items-center gap-2 w-full">
     <div class="flex flex-row align-items-start gap-3 w-full">
       <InputGroup class="w-full md:w-20rem">
+        <InputGroupAddon>
+          <Spinner v-if="minigifLoading" spin :size="20" />
+          <Search v-else :size="20" />
+        </InputGroupAddon>
         <InputText
           placeholder="Ingresar Código Minifigura..."
           size="large"
           v-model="searchValue"
           @input="onSearch"
         />
-        <InputGroupAddon v-if="minigifLoading">
-          <Spinner spin :size="26" />
-        </InputGroupAddon>
       </InputGroup>
     </div>
     <div class="flex flex-column align-items-center w-full">
@@ -103,6 +104,7 @@ import { useDialog } from "primevue/usedialog";
 import type { DataTablePageEvent } from "primevue/datatable";
 import { useDatabaseStore } from "@/stores/database.store";
 import { useToast } from "primevue/usetoast";
+import { Search } from "@primeicons/vue";
 
 const minifigStore = useMinifigStore();
 const {
