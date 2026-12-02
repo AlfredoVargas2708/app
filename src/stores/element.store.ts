@@ -93,8 +93,9 @@ export const useElementStore = defineStore("element", () => {
     color_id: number,
     page = 1,
     page_size = 5,
-    theme_id?: number,
-    set_num?: string,
+    theme_id: number | null,
+    set_num: string | null,
+    year: number | null,
   ) {
     elementSetsError.value = null;
     elementSetsLoading.value = true;
@@ -103,7 +104,15 @@ export const useElementStore = defineStore("element", () => {
         count: number;
         results: [];
       }>(`${URL}/parts/sets`, {
-        params: { part_num, color_id, page, page_size, theme_id, set_num },
+        params: {
+          part_num,
+          color_id,
+          page,
+          page_size,
+          theme_id,
+          set_num,
+          year,
+        },
       });
 
       elementSets.value = data.results;
@@ -162,6 +171,6 @@ export const useElementStore = defineStore("element", () => {
     partCategoriesError,
     getPartCategories,
     createElement,
-    createElementError
+    createElementError,
   };
 });

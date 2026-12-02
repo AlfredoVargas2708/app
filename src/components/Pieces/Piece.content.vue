@@ -2,15 +2,16 @@
   <div class="flex flex-column align-items-center gap-2 w-full">
     <div class="flex flex-row align-items-start gap-3 w-full">
       <InputGroup class="w-full md:w-20rem">
+        <InputGroupAddon>
+          <Spinner v-if="elementLoading" spin :size="20" />
+          <Search v-else :size="20" />
+        </InputGroupAddon>
         <InputText
           placeholder="Ingresar Código Pieza..."
           size="large"
           v-model="searchValue"
           @input="onSearch"
         />
-        <InputGroupAddon v-if="elementLoading">
-          <Spinner spin :size="26" />
-        </InputGroupAddon>
       </InputGroup>
     </div>
     <div class="flex flex-column align-items-center w-full">
@@ -126,6 +127,10 @@
                 class="inputs-container flex xl:flex-row sm:flex-column align-items-stretch sm:align-items-start gap-3 w-full"
               >
                 <InputGroup class="w-full sm:w-full">
+                  <InputGroupAddon>
+                    <Spinner v-if="setSearchLoading" spin :size="20" />
+                    <Search v-else :size="20" />
+                  </InputGroupAddon>
                   <InputText
                     placeholder="Ingresar Código Set..."
                     size="large"
@@ -135,11 +140,11 @@
                       onSearchSet($event);
                     "
                   />
-                  <InputGroupAddon v-if="setSearchLoading">
-                    <Spinner spin :size="26" />
-                  </InputGroupAddon>
                 </InputGroup>
-                <div class="w-full sm:w-full">
+                <InputGroup class="w-full sm:w-full">
+                  <InputGroupAddon>
+                    <Search :size="20" />
+                  </InputGroupAddon>
                   <AutoComplete
                     fluid
                     size="large"
@@ -151,7 +156,22 @@
                     @complete="search($event)"
                     :show-clear="true"
                   />
-                </div>
+                </InputGroup>
+                <InputGroup class="w-full sm:w-full">
+                  <InputGroupAddon>
+                    <Calendar :size="20" />
+                  </InputGroupAddon>
+                  <DatePicker
+                    v-model="date"
+                    view="year"
+                    dateFormat="yy"
+                    fluid
+                    size="large"
+                    placeholder="Seleccione Año..."
+                    @date-select="onSearchYearSet"
+                    :show-clear="true"
+                  />
+                </InputGroup>
               </div>
               <Table
                 :value="elementSets"
@@ -179,7 +199,7 @@ import InputGroupAddon from "primevue/inputgroupaddon";
 import InputText from "primevue/inputtext";
 import { ref, watch } from "vue";
 import { useDebounceFn } from "@vueuse/core";
-import { Spinner } from "@primeicons/vue";
+import { Calendar, Search, Spinner } from "@primeicons/vue";
 import { useToast } from "primevue/usetoast";
 import Table from "../Table.vue";
 import Divider from "primevue/divider";
@@ -200,6 +220,7 @@ import type { SetInterface } from "@/interfaces/set.interface";
 import type { Element } from "@/interfaces/element.interface";
 import AgregarModal from "../AgregarModal.vue";
 import { useDatabaseStore } from "@/stores/database.store";
+import DatePicker from "primevue/datepicker";
 
 const props = defineProps<{
   tabValue: string;
@@ -233,6 +254,7 @@ const dialog = useDialog();
 const themeSearch = ref<ThemeInterface | null>(null);
 const setCodeSearch = ref<string | null>(null);
 const setSearchLoading = ref<boolean>(false);
+const date = ref<Date | null>(null);
 
 const onSearch = useDebounceFn(async () => {
   if (!searchValue.value) {
@@ -250,29 +272,65 @@ const onSearch = useDebounceFn(async () => {
 
   await Promise.all([
     elementStore.getElementColors(elementValue.part_num),
-    elementStore.getElementSets(elementValue.part_num, elementValue.color_id),
+    elementStore.getElementSets(
+      elementValue.part_num,
+      elementValue.color_id,
+      elementSetsFirst.value + 1,
+      elementSetsRows.value,
+      themeSearch.value?.id ?? null,
+      setCodeSearch.value,
+      date.value?.getFullYear() ?? null,
+    ),
     setsStore.getThemes(),
   ]);
 }, 800);
 
 const search = (event: AutoCompleteCompleteEvent) => {
-  if (!event.query.trim().length) {
-    filteredThemes.value = [...(themesSet.value ?? [])];
-  } else {
-    const query = event.query.toLowerCase();
-    filteredThemes.value =
-      themesSet.value ??
-      []
-        .filter((item: ThemeInterface) => {
-          return item.name.toLowerCase().includes(query);
-        })
-        .sort((a: ThemeInterface, b: ThemeInterface) => {
-          const aStarts = a.name.toLowerCase().startsWith(query);
-          const bStarts = b.name.toLowerCase().startsWith(query);
-          if (aStarts && !bStarts) return -1;
-          if (!aStarts && bStarts) return 1;
-          return 0;
-        });
+  const source = themesSet.value ?? [];
+  const query = event.query.trim().toLowerCase();
+
+  if (!query.length) {
+    filteredThemes.value = [...source];
+    return;
+  }
+
+  filteredThemes.value = source
+    .filter((item: ThemeInterface) => item.name.toLowerCase().includes(query))
+    .sort((a: ThemeInterface, b: ThemeInterface) => {
+      const aStarts = a.name.toLowerCase().startsWith(query);
+      const bStarts = b.name.toLowerCase().startsWith(query);
+      if (aStarts && !bStarts) return -1;
+      if (!aStarts && bStarts) return 1;
+      return 0;
+    });
+};
+
+const onSearchYearSet = async () => {
+  try {
+    const year = date.value?.getFullYear();
+
+    if (!year) return;
+
+    if (!element.value) return;
+
+    const elementValue = element.value;
+
+    await elementStore.getElementSets(
+      elementValue.part_num,
+      elementValue.color_id,
+      elementSetsFirst.value + 1,
+      elementSetsRows.value,
+      themeSearch.value?.id ?? null,
+      setCodeSearch.value,
+      year,
+    );
+  } catch (error) {
+    toast.add({
+      severity: "error",
+      summary: "Error Al Buscar Sets",
+      detail: "Hubo un error al intentar buscar el set por año",
+      life: 4000,
+    });
   }
 };
 
@@ -297,8 +355,9 @@ const onSearchSet = useDebounceFn(async (query: InputEvent) => {
       elementValue.color_id,
       elementSetsFirst.value + 1,
       elementSetsRows.value,
-      themeSearch.value?.id,
+      themeSearch.value?.id ?? null,
       value,
+      date.value?.getFullYear() ?? null,
     );
   } catch (error) {
     toast.add({
@@ -315,6 +374,8 @@ const onSearchSet = useDebounceFn(async (query: InputEvent) => {
 function searchByTheme() {
   const themeId = themeSearch.value?.id;
 
+  if (!themeId) return null;
+
   if (!element.value) return;
 
   const elementValue = element.value;
@@ -327,6 +388,8 @@ function searchByTheme() {
       1,
       elementSetsRows.value,
       themeId,
+      setCodeSearch.value,
+      date.value?.getFullYear() ?? null,
     );
   }, 600);
 }
@@ -356,6 +419,9 @@ async function onElementSetsPage(event: DataTablePageEvent) {
     currentElement.color_id,
     event.page + 1,
     event.rows,
+    themeSearch.value?.id ?? null,
+    setCodeSearch.value,
+    date.value?.getFullYear() ?? null,
   );
 }
 
@@ -430,9 +496,9 @@ function openAddModal(data: Element | SetInterface) {
 }
 
 watch(
-  () => themeSearch.value,
-  (newValue) => {
-    if (!newValue) {
+  () => [themeSearch.value, date.value],
+  ([newThemeValue, newDateValue]) => {
+    if (!newThemeValue && !newDateValue) {
       setTimeout(() => {
         if (!element.value) return;
 
@@ -442,6 +508,9 @@ watch(
           elementValue.color_id,
           elementSetsFirst.value + 1,
           elementSetsRows.value,
+          null,
+          setCodeSearch.value ?? "",
+          null,
         );
       }, 600);
     }

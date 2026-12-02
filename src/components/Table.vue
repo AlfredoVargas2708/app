@@ -280,7 +280,6 @@ const columnsToHide = ref<string[]>([
   "part_cat_id",
   "num_sets",
   "num_set_parts",
-  "year",
   "theme_id",
   "num_parts",
   "last_modified_dt",
