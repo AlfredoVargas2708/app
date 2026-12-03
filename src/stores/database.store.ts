@@ -2,6 +2,7 @@ import type { Operation } from "@/interfaces/database.interface";
 import axios from "axios";
 import { defineStore } from "pinia";
 import { ref } from "vue";
+import { useLoginStore } from "./login.store";
 
 const URL = import.meta.env.VITE_API_URL;
 type FilterValue =
@@ -30,7 +31,13 @@ export const useDatabaseStore = defineStore("database", () => {
   async function createOperation(body: unknown) {
     createSuccess.value = false;
     try {
-      await axios.post(`${URL}/database/create`, body);
+      const token = await useLoginStore().ensureToken();
+
+      await axios.post(`${URL}/database/create`, body, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
       createSuccess.value = true; // ✅ Éxito
     } catch (error) {
       createError.value = error;
@@ -42,6 +49,8 @@ export const useDatabaseStore = defineStore("database", () => {
     inventarioLoading.value = true;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       // Limpiar filtros vacíos antes de enviar
       const activeFilters: Record<string, FilterValue> = {};
 
@@ -72,6 +81,9 @@ export const useDatabaseStore = defineStore("database", () => {
           sortOrder: sortOrder.value ?? undefined,
           filter: hasFilters ? JSON.stringify(activeFilters) : undefined,
         },
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       });
 
       inventario.value = data.rows;
@@ -91,7 +103,13 @@ export const useDatabaseStore = defineStore("database", () => {
     editError.value = null;
 
     try {
-      await axios.put(`${URL}/database/status/${id}`, body);
+      const token = await useLoginStore().ensureToken();
+
+      await axios.put(`${URL}/database/status/${id}`, body, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
       editSucces.value = true;
     } catch (error) {
       editError.value = error;
@@ -103,9 +121,16 @@ export const useDatabaseStore = defineStore("database", () => {
     editSucces.value = false;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.put<Element>(
         `${URL}/database/edit-operation/${operation.operation_id}`,
         { field, value: operation[field] },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
       );
 
       editSucces.value = true;
@@ -121,7 +146,13 @@ export const useDatabaseStore = defineStore("database", () => {
     deleteSucces.value = false;
 
     try {
-      await axios.delete(`${URL}/database/delete-operation/${id}`);
+      const token = await useLoginStore().ensureToken();
+
+      await axios.delete(`${URL}/database/delete-operation/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
       deleteSucces.value = true;
     } catch (error) {
       deleteError.value = error;

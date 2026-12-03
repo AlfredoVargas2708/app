@@ -4,6 +4,7 @@ import { type SetInterface } from "@/interfaces/set.interface";
 import axios from "axios";
 import { defineStore } from "pinia";
 import { ref } from "vue";
+import { useLoginStore } from "./login.store";
 
 const URL = import.meta.env.VITE_API_URL;
 
@@ -29,10 +30,15 @@ export const useMinifigStore = defineStore("minifigs", () => {
     partsError.value = null;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get<{ results: Element[]; count: number }>(
         `${URL}/minifigs/parts`,
         {
           params: { set_num, page, page_size },
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
         },
       );
 
@@ -51,8 +57,13 @@ export const useMinifigStore = defineStore("minifigs", () => {
     minifigError.value = null;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get<MinifigInterface>(`${URL}/minifigs`, {
         params: { set_num },
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       });
 
       minifig.value = data;
@@ -69,11 +80,16 @@ export const useMinifigStore = defineStore("minifigs", () => {
     setsError.value = null;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get<{
         results: SetInterface[];
         count: number;
       }>(`${URL}/minifigs/sets`, {
         params: { set_num, page, page_size },
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       });
 
       setsTotal.value = data.count;

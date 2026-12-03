@@ -5,6 +5,7 @@ import type { Element } from "@/interfaces/element.interface";
 import type { ColorElement } from "@/interfaces/color.interface";
 import type { SetInterface } from "@/interfaces/set.interface";
 import type { PartCategory } from "@/interfaces/part-categories.interface";
+import { useLoginStore } from "./login.store";
 
 const URL = import.meta.env.VITE_API_URL;
 
@@ -46,8 +47,13 @@ export const useElementStore = defineStore("element", () => {
     elementSetsRows.value = 5;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get<Element>(`${URL}/elements/element`, {
         params: { element_id },
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       });
 
       element.value = data;
@@ -68,11 +74,16 @@ export const useElementStore = defineStore("element", () => {
     elementColorsError.value = null;
     elementColorsLoading.value = true;
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get<{
         count: number;
         results: ColorElement[];
       }>(`${URL}/parts/colors`, {
         params: { part_num, page, page_size, color_id },
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       });
 
       elementColors.value = data.results.slice(
@@ -100,6 +111,8 @@ export const useElementStore = defineStore("element", () => {
     elementSetsError.value = null;
     elementSetsLoading.value = true;
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get<{
         count: number;
         results: [];
@@ -113,6 +126,9 @@ export const useElementStore = defineStore("element", () => {
           set_num,
           year,
         },
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       });
 
       elementSets.value = data.results;
@@ -128,8 +144,15 @@ export const useElementStore = defineStore("element", () => {
     partCategoriesError.value = null;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get<{ results: PartCategory[] }>(
         `${URL}/part-categories`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
       );
 
       partCategories.value = data.results;
@@ -140,7 +163,13 @@ export const useElementStore = defineStore("element", () => {
 
   async function createElement(element: Element): Promise<Element | void> {
     try {
-      const { data } = await axios.put(`${URL}/elements/create`, element);
+      const token = await useLoginStore().ensureToken();
+
+      const { data } = await axios.put(`${URL}/elements/create`, element, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
       return data;
     } catch (error) {
       createElementError.value = error;

@@ -226,9 +226,11 @@ import type { Element } from "@/interfaces/element.interface";
 import AgregarModal from "../AgregarModal.vue";
 import { useDatabaseStore } from "@/stores/database.store";
 import DatePicker from "primevue/datepicker";
+import { useLoginStore } from "@/stores/login.store";
 
 const props = defineProps<{
   tabValue: string;
+  accessToken?: string;
 }>();
 
 const elementStore = useElementStore();
@@ -251,6 +253,7 @@ const setsStore = useSetsStore();
 const { themesSet } = storeToRefs(setsStore);
 const filteredThemes = ref<ThemeInterface[] | null>(null);
 const databaseStore = useDatabaseStore();
+const loginStore = useLoginStore();
 
 const searchValue = ref<string | null>(null);
 const toast = useToast();
@@ -269,25 +272,36 @@ const onSearch = useDebounceFn(async () => {
     return;
   }
 
-  await elementStore.getElement(searchValue.value);
+  try {
+    await loginStore.ensureToken();
 
-  if (!element.value) return;
+    await elementStore.getElement(searchValue.value);
 
-  const elementValue = element.value;
+    if (!element.value) return;
 
-  await Promise.all([
-    elementStore.getElementColors(elementValue.part_num),
-    elementStore.getElementSets(
-      elementValue.part_num,
-      elementValue.color_id,
-      elementSetsFirst.value + 1,
-      elementSetsRows.value,
-      themeSearch.value?.id ?? null,
-      setCodeSearch.value,
-      date.value?.getFullYear() ?? null,
-    ),
-    setsStore.getThemes(),
-  ]);
+    const elementValue = element.value;
+
+    await Promise.all([
+      elementStore.getElementColors(elementValue.part_num),
+      elementStore.getElementSets(
+        elementValue.part_num,
+        elementValue.color_id,
+        elementSetsFirst.value + 1,
+        elementSetsRows.value,
+        themeSearch.value?.id ?? null,
+        setCodeSearch.value,
+        date.value?.getFullYear() ?? null,
+      ),
+      setsStore.getThemes(),
+    ]);
+  } catch (error) {
+    toast.add({
+      severity: "error",
+      summary: "Error de autenticación o búsqueda",
+      detail: "No se pudo obtener el token o consultar el elemento",
+      life: 4000,
+    });
+  }
 }, 800);
 
 const search = (event: AutoCompleteCompleteEvent) => {

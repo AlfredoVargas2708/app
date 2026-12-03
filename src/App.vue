@@ -11,7 +11,7 @@ import { useToast } from "primevue/usetoast";
 import { useMinifigStore } from "./stores/minifig.store";
 import ConfirmPopup from "primevue/confirmpopup";
 import { useTheme } from "./composables/useTheme";
-import type { Axios, AxiosError } from "axios";
+import type { AxiosError } from "axios";
 
 useTheme();
 

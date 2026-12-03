@@ -203,6 +203,7 @@ import { useToast } from "primevue/usetoast";
 import type { Element } from "@/interfaces/element.interface";
 import type { MinifigInterface } from "@/interfaces/minifig.interface";
 import { undoNormalizeSet } from "@/helpers/helper";
+import { useLoginStore } from "@/stores/login.store";
 
 const dialogRef = inject<Ref<DynamicDialogInstance>>("dialogRef");
 const extraData = ref<SetInterface | null>(dialogRef?.value.data.extra ?? null);
@@ -222,6 +223,7 @@ const {
   setPartQuantityError,
   setPartQuantityLoading,
 } = storeToRefs(setsStore);
+const loginStore = useLoginStore();
 const toast = useToast();
 
 const elementFields = [
@@ -309,29 +311,51 @@ const searchExtraData = useDebounceFn(async (setNum: string) => {
     return;
   }
 
-  const normalized = setNum.includes("-") ? setNum : `${setNum}-1`;
-  await setsStore.getSet(normalized, true);
+  try {
+    await loginStore.ensureToken();
 
-  if (setSearchError.value) {
-    extraData.value = null; // el set no existe: vuelve a habilitar los campos
-    return;
+    const normalized = setNum.includes("-") ? setNum : `${setNum}-1`;
+    await setsStore.getSet(normalized, true);
+
+    if (setSearchError.value) {
+      extraData.value = null; // el set no existe: vuelve a habilitar los campos
+      return;
+    }
+    extraData.value = setSearch.value;
+
+    await getQuantity(normalized);
+  } catch (error) {
+    toast.add({
+      severity: "error",
+      summary: "Error de autenticación",
+      detail: "No se pudo obtener el token",
+      life: 4000,
+    });
   }
-  extraData.value = setSearch.value;
-
-  await getQuantity(normalized);
 }, 800);
 
 const getQuantity = async (normalized: string) => {
-  const elementId = (dialogRef?.value.data.data as Element).element_id;
-  await Promise.all([setsStore.getSetPartQuantity(normalized, elementId)]);
+  try {
+    await loginStore.ensureToken();
 
-  if (setPartQuantityError.value) {
+    const elementId = (dialogRef?.value.data.data as Element).element_id;
+    await Promise.all([setsStore.getSetPartQuantity(normalized, elementId)]);
+
+    if (setPartQuantityError.value) {
+      toast.add({
+        severity: "error",
+        summary: "Error Al Buscar Cantidad Máxima Pieza En Set",
+        detail: "No se encontro el set que contiene la pieza",
+      });
+      return;
+    }
+  } catch (error) {
     toast.add({
       severity: "error",
-      summary: "Error Al Buscar Cantidad Máxima Pieza En Set",
-      detail: "No se encontro el set que contiene la pieza",
+      summary: "Error de autenticación",
+      detail: "No se pudo obtener el token",
+      life: 4000,
     });
-    return;
   }
 };
 

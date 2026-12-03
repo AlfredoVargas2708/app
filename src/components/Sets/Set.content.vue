@@ -179,6 +179,8 @@ import { useElementStore } from "@/stores/element.store";
 import AgregarModal from "../AgregarModal.vue";
 import type { DynamicDialogCloseOptions } from "primevue/dynamicdialogoptions";
 import { useDatabaseStore } from "@/stores/database.store";
+import { useLoginStore } from "@/stores/login.store";
+import { useToast } from "primevue/usetoast";
 
 const props = defineProps<{
   tabValue: string;
@@ -204,6 +206,8 @@ const {
 const elementStore = useElementStore();
 const { partCategories } = storeToRefs(elementStore);
 const databaseStore = useDatabaseStore();
+const loginStore = useLoginStore();
+const toast = useToast();
 
 const searchValue = ref<string | null>(null);
 const dialog = useDialog();
@@ -217,21 +221,34 @@ const onSearch = useDebounceFn(async () => {
     return;
   }
 
-  await setStore.getSet(searchValue.value, false);
+  try {
+    await loginStore.ensureToken();
 
-  await Promise.all([
-    setStore.getMinifigsSet(searchValue.value),
-    setStore.getPartsSet(
-      searchValue.value,
-      undefined,
-      undefined,
-      null,
-      null,
-      null,
-    ),
-    setStore.getColorsSet(searchValue.value),
-    elementStore.getPartCategories(),
-  ]);
+    await setStore.getSet(searchValue.value, false);
+
+    if (!setData.value) return;
+
+    await Promise.all([
+      setStore.getMinifigsSet(searchValue.value),
+      setStore.getPartsSet(
+        searchValue.value,
+        undefined,
+        undefined,
+        null,
+        null,
+        null,
+      ),
+      setStore.getColorsSet(searchValue.value),
+      elementStore.getPartCategories(),
+    ]);
+  } catch (error) {
+    toast.add({
+      severity: "error",
+      summary: "Error de autenticación o búsqueda",
+      detail: "No se pudo obtener el token o consultar el set",
+      life: 4000,
+    });
+  }
 }, 800);
 
 const onSearchByElement = useDebounceFn(async () => {

@@ -7,6 +7,7 @@ import type { ThemeInterface } from "@/interfaces/theme.interface";
 import axios from "axios";
 import { defineStore } from "pinia";
 import { ref } from "vue";
+import { useLoginStore } from "./login.store";
 
 const URL = import.meta.env.VITE_API_URL;
 
@@ -47,6 +48,8 @@ export const useSetsStore = defineStore("sets", () => {
     instructionsError.value = null;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get<
         {
           URL: string;
@@ -54,6 +57,9 @@ export const useSetsStore = defineStore("sets", () => {
         }[]
       >(`${URL}/sets/instructions`, {
         params: { set_num },
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       });
 
       instructions.value = data;
@@ -69,7 +75,13 @@ export const useSetsStore = defineStore("sets", () => {
     themesError.value = null;
 
     try {
-      const { data } = await axios.get(`${URL}/themes`);
+      const token = await useLoginStore().ensureToken();
+
+      const { data } = await axios.get(`${URL}/themes`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
 
       themesSet.value = data.results;
     } catch (error) {
@@ -86,8 +98,13 @@ export const useSetsStore = defineStore("sets", () => {
     target.error.value = null;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get(`${URL}/sets/set`, {
         params: { set_num },
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       });
       target.data.value = { ...data, set_num: undoNormalizeSet(data.set_num) };
     } catch (error) {
@@ -103,8 +120,13 @@ export const useSetsStore = defineStore("sets", () => {
     setMinifigsLoading.value = true;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get(`${URL}/sets/minifigs`, {
         params: { set_num, page, page_size },
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       });
 
       setMinifigs.value = data.results;
@@ -128,8 +150,13 @@ export const useSetsStore = defineStore("sets", () => {
     setPartsLoading.value = true;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get(`${URL}/sets/parts`, {
         params: { set_num, page, page_size, color_id, part_cat_id, element_id },
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       });
 
       setParts.value = data.results;
@@ -146,8 +173,13 @@ export const useSetsStore = defineStore("sets", () => {
     setColorsLoading.value = true;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get<ColorSet[]>(`${URL}/sets/set-colors`, {
         params: { set_num },
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       });
 
       setColors.value = data;
@@ -163,10 +195,15 @@ export const useSetsStore = defineStore("sets", () => {
     setPartQuantityLoading.value = true;
 
     try {
+      const token = await useLoginStore().ensureToken();
+
       const { data } = await axios.get<{ quantityElement: number }>(
         `${URL}/sets/quantity-part`,
         {
           params: { set_num, element_id },
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
         },
       );
 
@@ -180,7 +217,13 @@ export const useSetsStore = defineStore("sets", () => {
 
   async function createSet(set: SetInterface): Promise<SetInterface | void> {
     try {
-      const { data } = await axios.put(`${URL}/sets/create`, set);
+      const token = await useLoginStore().ensureToken();
+
+      const { data } = await axios.put(`${URL}/sets/create`, set, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
       return data;
     } catch (error) {
       createSetError.value = error;

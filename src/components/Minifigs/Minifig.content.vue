@@ -105,6 +105,7 @@ import type { DataTablePageEvent } from "primevue/datatable";
 import { useDatabaseStore } from "@/stores/database.store";
 import { useToast } from "primevue/usetoast";
 import { Search } from "@primeicons/vue";
+import { useLoginStore } from "@/stores/login.store";
 
 const minifigStore = useMinifigStore();
 const {
@@ -126,6 +127,7 @@ const props = defineProps<{
 }>();
 
 const toast = useToast();
+const loginStore = useLoginStore();
 
 const searchValue = ref<string | null>(null);
 const dialog = useDialog();
@@ -137,14 +139,25 @@ const onSearch = useDebounceFn(async () => {
     return;
   }
 
-  await minifigStore.getMinifig(searchValue.value);
+  try {
+    await loginStore.ensureToken();
 
-  if (!minifig.value) return;
+    await minifigStore.getMinifig(searchValue.value);
 
-  await Promise.all([
-    minifigStore.getMinifigParts(searchValue.value),
-    minifigStore.getMinifigSets(searchValue.value),
-  ]);
+    if (!minifig.value) return;
+
+    await Promise.all([
+      minifigStore.getMinifigParts(searchValue.value),
+      minifigStore.getMinifigSets(searchValue.value),
+    ]);
+  } catch (error) {
+    toast.add({
+      severity: "error",
+      summary: "Error de autenticación o búsqueda",
+      detail: "No se pudo obtener el token o consultar la minifigura",
+      life: 4000,
+    });
+  }
 }, 600);
 
 async function onSetPartsPage(event: DataTablePageEvent) {
