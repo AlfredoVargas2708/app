@@ -286,7 +286,6 @@ const columnsToHide = ref<string[]>([
   "name_en",
   "id",
   "set_name",
-  "element_name",
   props.tableClass === "minifigs-table" ? "name" : "",
 ]);
 
