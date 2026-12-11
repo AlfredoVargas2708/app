@@ -13,6 +13,6 @@ export const normalizeSet = (value: string) => {
   return value.includes("-1") ? value : `${value}-1`;
 };
 
-export const undoNormalizeSet = (value: string) => {
-  return value.replace("-1", "");
+export const undoNormalizeSet = (value: string | null) => {
+  return value?.replace("-1", "");
 };

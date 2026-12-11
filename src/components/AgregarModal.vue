@@ -412,7 +412,7 @@ function createOperation() {
     pedido: isPedidoValue.value === "Si" ? true : false,
     completo: isAppearedValue.value === "Si" ? true : false,
     cantidad: quantityValue.value,
-    set_num: undoNormalizeSet((extraData.value ?? {}).set_num ?? ""),
+    set_num: undoNormalizeSet((extraData.value ?? {}).set_num ?? null),
   };
 
   extraData.value = null;
