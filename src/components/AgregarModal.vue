@@ -8,7 +8,11 @@
             <label :for="elementField" class="capitalize pl-1">{{
               getElementLabel(elementField)
             }}</label>
-            <InputText :model-value="getElementField(elementField)" disabled />
+            <InputText
+              :model-value="getElementField(elementField)"
+              :disabled="elementField !== 'element_id' || !elementIdEditable"
+              @update:model-value="onElementInput(elementField, $event)"
+            />
           </div>
         </div>
       </div>
@@ -200,7 +204,6 @@ import type { SetInterface } from "@/interfaces/set.interface";
 import InputGroup from "primevue/inputgroup";
 import InputGroupAddon from "primevue/inputgroupaddon";
 import { useToast } from "primevue/usetoast";
-import type { Element } from "@/interfaces/element.interface";
 import type { MinifigInterface } from "@/interfaces/minifig.interface";
 import { undoNormalizeSet } from "@/helpers/helper";
 import { useLoginStore } from "@/stores/login.store";
@@ -213,6 +216,11 @@ const minifigData = ref<MinifigInterface | null>(
 const isMinifigura = ref<boolean | undefined>(dialogRef?.value.data.minifigura);
 const setOptions = ref<SetInterface[]>(dialogRef?.value.data.setOptions ?? []);
 const selectedSet = ref<SetInterface | null>(extraData.value);
+const originalElementId = dialogRef?.value.data.data?.element_id;
+const elementIdEditable = originalElementId == null;
+const elementId = ref<string>(
+  originalElementId == null ? "" : String(originalElementId),
+);
 
 const setsStore = useSetsStore();
 const {
@@ -237,10 +245,20 @@ const setFields = ["set_num", "name", "theme_name"] as const;
 const minifigFields = ["set_num", "name"];
 
 const getElementField = (field: (typeof elementFields)[number]): string => {
+  if (field === "element_id") return elementId.value;
   const value = (dialogRef?.value.data.data as Record<string, unknown>)?.[
     field
   ];
   return value == null ? "" : String(value);
+};
+
+const onElementInput = (
+  field: (typeof elementFields)[number],
+  value: string | undefined,
+) => {
+  if (field === "element_id" && elementIdEditable) {
+    elementId.value = value ?? "";
+  }
 };
 
 const getSetField = (field: (typeof setFields)[number]): string => {
@@ -335,11 +353,13 @@ const searchExtraData = useDebounceFn(async (setNum: string) => {
 }, 800);
 
 const getQuantity = async (normalized: string) => {
+  const currentElementId = elementId.value.trim();
+  if (elementIdEditable || !currentElementId) return;
+
   try {
     await loginStore.ensureToken();
 
-    const elementId = (dialogRef?.value.data.data as Element).element_id;
-    await Promise.all([setsStore.getSetPartQuantity(normalized, elementId)]);
+    await setsStore.getSetPartQuantity(normalized, currentElementId);
 
     if (setPartQuantityError.value) {
       toast.add({
@@ -408,6 +428,9 @@ function createOperation() {
   const data = {
     ...dialogRef?.value.data.data,
     ...(extraData.value ?? {}),
+    element_id: elementIdEditable
+      ? elementId.value.trim() || null
+      : originalElementId,
     task: taskValue.value,
     pedido: isPedidoValue.value === "Si" ? true : false,
     completo: isAppearedValue.value === "Si" ? true : false,
@@ -428,6 +451,7 @@ function createOperation() {
 const normalizeSetNum = (n: string) => (n.includes("-") ? n : `${n}-1`);
 
 onMounted(async () => {
+  setPartQuantity.value = null;
   if (!extraData.value) return;
   await getQuantity(normalizeSetNum(extraData.value.set_num));
 });
