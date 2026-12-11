@@ -415,6 +415,10 @@ function createOperation() {
     set_num: undoNormalizeSet((extraData.value ?? {}).set_num ?? null),
   };
 
+  if (!data.set_num) {
+    delete data.set_num;
+  }
+
   extraData.value = null;
   minifigData.value = null;
   setPartQuantity.value = null;
