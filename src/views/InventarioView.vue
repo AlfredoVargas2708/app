@@ -33,7 +33,8 @@
           :rows="inventarioRows"
           :total="inventarioTotal"
           @sort="getOperations"
-          @filter="getOperations"
+          @filter="onFilter"
+          @page="onPage"
           @update-status="onStatusChange($event)"
           @edit="onEditCell"
           @delete="onDeleteRow($event)"
@@ -54,7 +55,7 @@ import InventarioTable from "@/components/InventarioTable.vue";
 import type { Operation } from "@/interfaces/database.interface";
 import { useElementStore } from "@/stores/element.store";
 import { useToast } from "primevue/usetoast";
-import { pick, undoNormalizeSet } from "@/helpers/helper";
+import { pick } from "@/helpers/helper";
 import type { Element } from "@/interfaces/element.interface";
 import type { SetInterface } from "@/interfaces/set.interface";
 import { useSetsStore } from "@/stores/sets.store";
@@ -108,6 +109,17 @@ function goBack() {
 
 async function getOperations() {
   await databaseStore.getOperations();
+}
+
+async function onPage(event: { first: number; rows: number }) {
+  inventarioFisrt.value = event.first;
+  inventarioRows.value = event.rows;
+  await getOperations();
+}
+
+async function onFilter() {
+  inventarioFisrt.value = 0;
+  await getOperations();
 }
 
 async function onStatusChange(status: {

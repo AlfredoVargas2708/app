@@ -27,6 +27,7 @@ export const useDatabaseStore = defineStore("database", () => {
   const editError = ref<unknown | null>(null);
   const deleteError = ref<unknown | null>(null);
   const deleteSucces = ref<boolean>(false);
+  let operationsRequestId = 0;
 
   async function createOperation(body: unknown) {
     createSuccess.value = false;
@@ -45,6 +46,7 @@ export const useDatabaseStore = defineStore("database", () => {
   }
 
   async function getOperations() {
+    const requestId = ++operationsRequestId;
     inventarioError.value = null;
     inventarioLoading.value = true;
 
@@ -75,7 +77,7 @@ export const useDatabaseStore = defineStore("database", () => {
 
       const { data } = await axios.get(`${URL}/database`, {
         params: {
-          page: inventarioFisrt.value + 1,
+          page: Math.floor(inventarioFisrt.value / inventarioRows.value) + 1,
           rows: inventarioRows.value,
           sortField: sortField.value ?? undefined,
           sortOrder: sortOrder.value ?? undefined,
@@ -86,12 +88,18 @@ export const useDatabaseStore = defineStore("database", () => {
         }
       });
 
-      inventario.value = data.rows;
-      inventarioTotal.value = data.count;
+      if (requestId === operationsRequestId) {
+        inventario.value = data.rows;
+        inventarioTotal.value = data.count;
+      }
     } catch (error) {
-      inventarioError.value = error;
+      if (requestId === operationsRequestId) {
+        inventarioError.value = error;
+      }
     } finally {
-      inventarioLoading.value = false;
+      if (requestId === operationsRequestId) {
+        inventarioLoading.value = false;
+      }
     }
   }
 
