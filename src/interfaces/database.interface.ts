@@ -1,7 +1,7 @@
 export interface Operation {
   operation_id: number;
   task: number;
-  set_num: string;
+  set_num: string | null;
   element_id: string;
   pedido: boolean;
   completo: boolean;

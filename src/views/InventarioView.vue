@@ -164,35 +164,46 @@ async function onEditCell(item: Operation, field: keyof Operation) {
     }
 
     case "set_num": {
-      const setProps = pick(item, SET_KEYS);
-      await setStore.getSet(setProps.set_num, false);
+      const setNum = item.set_num?.trim() || null;
 
-      if (!setData.value) {
-        toast.add({
-          severity: "warn",
-          summary: "Set no encontrado",
-          life: 3000,
-        });
-        return;
+      if (setNum) {
+        await setStore.getSet(setNum, false);
+
+        if (!setData.value) {
+          toast.add({
+            severity: "error",
+            summary: "No se pudo obtener el set",
+            life: 3000,
+          });
+          break;
+        }
+
+        setStore.createSetError = null;
+        await setStore.createSet(setData.value);
+
+        if (setStore.createSetError) {
+          toast.add({
+            severity: "error",
+            summary: "No se pudo crear el set",
+            life: 3000,
+          });
+          break;
+        }
       }
 
-      await setStore.createSet(setData.value);
+      await databaseStore.editOperation(
+        { ...item, set_num: setNum },
+        "set_num",
+      );
 
-      const newSet = setData.value;
+      if (databaseStore.editError) {
+        toast.add({
+          severity: "error",
+          summary: "No se pudo actualizar la operación",
+          life: 3000,
+        });
+      }
 
-      // Solo las propiedades que pertenecen al elemento
-      const updated: Operation = {
-        ...item,
-        set_img_url: newSet.set_img_url,
-        set_num: undoNormalizeSet(newSet.set_num),
-        set_url: newSet.set_url,
-        theme_id: newSet.theme_id,
-        theme_name: newSet.theme_name,
-      };
-
-      // Al backend solo el campo que cambió
-      await databaseStore.editOperation(updated, field);
-      isEditing.value = false;
       break;
     }
 
@@ -235,7 +246,9 @@ onMounted(async () => {
   max-width: 100px;
   gap: 15px;
   color: var(--link-color);
-  transition: color 0.3s ease, text-decoration 0.3s ease;
+  transition:
+    color 0.3s ease,
+    text-decoration 0.3s ease;
 
   &:hover {
     text-decoration: underline;
