@@ -512,7 +512,7 @@ const saveEdit = () => {
             <div class="op-cell">
               <span @click.stop @dblclick.stop>
                 <Image
-                  :src="data.set_img_url"
+                  :src="data.set_img_url ?? '/one_missing_brick.png'"
                   :alt="data.name"
                   preview
                   :pt="imagePreviewPt"
