@@ -142,7 +142,7 @@
                     v-model="setCodeSearch"
                     @input="
                       changeLoadingState();
-                      onSearchSet($event);
+                      onSearchSet($event, searchGeneration);
                     "
                   />
                 </InputGroup>
@@ -263,6 +263,23 @@ const themeSearch = ref<ThemeInterface | null>(null);
 const setCodeSearch = ref<string | null>(null);
 const setSearchLoading = ref<boolean>(false);
 const date = ref<Date | null>(null);
+let searchGeneration = 0;
+let resettingFilters = false;
+
+watch(searchValue, () => {
+  searchGeneration++;
+  resettingFilters = true;
+  colorSelected.value = undefined;
+  themeSearch.value = null;
+  setCodeSearch.value = null;
+  date.value = null;
+  resettingFilters = false;
+  setSearchLoading.value = false;
+  elementColorsFirst.value = 0;
+  elementColorsRows.value = 5;
+  elementSetsFirst.value = 0;
+  elementSetsRows.value = 5;
+}, { flush: "sync" });
 
 const onSearch = useDebounceFn(async () => {
   if (!searchValue.value) {
@@ -359,7 +376,9 @@ const changeLoadingState = useDebounceFn(() => {
   }
 }, 400);
 
-const onSearchSet = useDebounceFn(async (query: InputEvent) => {
+const onSearchSet = useDebounceFn(async (query: InputEvent, generation: number) => {
+  if (generation !== searchGeneration) return;
+
   try {
     const target = query.target as HTMLInputElement;
 
@@ -398,9 +417,11 @@ function searchByTheme() {
   if (!element.value) return;
 
   const elementValue = element.value;
+  const generation = searchGeneration;
   elementSetsFirst.value = 0;
 
   setTimeout(() => {
+    if (generation !== searchGeneration) return;
     elementStore.getElementSets(
       elementValue.part_num,
       elementValue.color_id,
@@ -453,9 +474,11 @@ async function searchColor() {
   const colorId = colorSelected.value.color_id;
 
   const elementValue = element.value;
+  const generation = searchGeneration;
   elementColorsFirst.value = 0;
 
   setTimeout(() => {
+    if (generation !== searchGeneration) return;
     elementStore.getElementColors(elementValue.part_num, 1, undefined, colorId);
   }, 600);
 }
@@ -517,8 +540,11 @@ function openAddModal(data: Element | SetInterface) {
 watch(
   () => [themeSearch.value, date.value],
   ([newThemeValue, newDateValue]) => {
+    if (resettingFilters) return;
     if (!newThemeValue && !newDateValue) {
+      const generation = searchGeneration;
       setTimeout(() => {
+        if (generation !== searchGeneration) return;
         if (!element.value) return;
 
         const elementValue = element.value;
@@ -534,6 +560,7 @@ watch(
       }, 600);
     }
   },
+  { flush: "sync" },
 );
 
 watch(

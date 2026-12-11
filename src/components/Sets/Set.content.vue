@@ -77,7 +77,7 @@
                     placeholder="Buscar Código Pieza..."
                     size="large"
                     v-model="elementIdSearch"
-                    @input="onSearchByElement"
+                    @input="onSearchByElement(searchGeneration)"
                   />
                 </InputGroup>
                 <InputGroup>
@@ -214,6 +214,18 @@ const dialog = useDialog();
 const colorSelected = ref<ColorSet | null>(null);
 const partCatIdSelected = ref<number | null>(null);
 const elementIdSearch = ref<string | null>(null);
+let searchGeneration = 0;
+
+watch(searchValue, () => {
+  searchGeneration++;
+  colorSelected.value = null;
+  partCatIdSelected.value = null;
+  elementIdSearch.value = null;
+  setPartsFirst.value = 0;
+  setPartsRows.value = 5;
+  setMinifigsFirst.value = 0;
+  setMinifigsRows.value = 5;
+}, { flush: "sync" });
 
 const onSearch = useDebounceFn(async () => {
   if (!searchValue.value) {
@@ -251,7 +263,9 @@ const onSearch = useDebounceFn(async () => {
   }
 }, 800);
 
-const onSearchByElement = useDebounceFn(async () => {
+const onSearchByElement = useDebounceFn(async (generation: number) => {
+  if (generation !== searchGeneration) return;
+
   if (!elementIdSearch.value && setData.value) {
     setStore.getPartsSet(
       setData.value.set_num,
@@ -273,6 +287,7 @@ const onSearchByElement = useDebounceFn(async () => {
   setPartsFirst.value = 0;
 
   setTimeout(() => {
+    if (generation !== searchGeneration) return;
     setStore.getPartsSet(
       setNum,
       1,
@@ -353,9 +368,11 @@ async function searchColor() {
   const partCategorySelected = partCatIdSelected.value;
   const setNum = setData.value.set_num;
   const elementId = elementIdSearch.value;
+  const generation = searchGeneration;
   setPartsFirst.value = 0;
 
   setTimeout(() => {
+    if (generation !== searchGeneration) return;
     setStore.getPartsSet(
       setNum,
       1,
@@ -385,9 +402,11 @@ async function searchPartCategory() {
   const colorId = colorSelected.value?.id;
   const partCatId = partCatIdSelected.value ?? undefined;
   const setNum = setData.value.set_num;
+  const generation = searchGeneration;
   setPartsFirst.value = 0;
 
   setTimeout(() => {
+    if (generation !== searchGeneration) return;
     setStore.getPartsSet(
       setNum,
       1,

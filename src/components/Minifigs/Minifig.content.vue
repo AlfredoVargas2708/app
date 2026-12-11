@@ -133,6 +133,13 @@ const searchValue = ref<string | null>(null);
 const dialog = useDialog();
 const databaseStore = useDatabaseStore();
 
+watch(searchValue, () => {
+  partsFirst.value = 0;
+  partsRows.value = 5;
+  setsFirst.value = 0;
+  setsRows.value = 5;
+}, { flush: "sync" });
+
 const onSearch = useDebounceFn(async () => {
   if (!searchValue.value) {
     minifig.value = null;
